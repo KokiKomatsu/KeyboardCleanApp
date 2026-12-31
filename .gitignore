@@ -1,0 +1,17 @@
+# 公開しないもの。隠しフォルダはすべて除く（.githubを使うときは、.*/ の下に !.github/ を足す）
+.*/
+AGENTS.md
+CLAUDE.md
+docs/
+
+# 署名の鍵と証明書
+*.p8
+*.p12
+
+# ビルドの出力
+build.noindex/
+
+# XcodeとmacOSが作る、個人用のファイル
+xcuserdata/
+.DS_Store
+._*
