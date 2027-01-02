@@ -5,8 +5,8 @@ import SwiftUI
 final class HUDPanel: OverlayPanel {
     private static let bottomMargin: CGFloat = 60
 
-    init(session: CleaningSession) {
-        super.init(level: .screenSaver, content: HUDView(session: session))
+    init(session: CleaningSession, hasSettings: Bool) {
+        super.init(level: .screenSaver, content: HUDView(session: session, hasSettings: hasSettings))
     }
 
     func show() {
@@ -19,25 +19,46 @@ final class HUDPanel: OverlayPanel {
 struct HUDView: View {
     /// ガラスの影が切れないようにする余白。
     static let padding: CGFloat = 20
+    /// 文言と歯車の高さ。
+    private static let rowHeight: CGFloat = 32
 
     let session: CleaningSession
+    let hasSettings: Bool
 
     var body: some View {
         VStack(spacing: 12) {
             TimelineView(.animation(paused: session.phase != .cleaning || session.holdStartedAt == nil)) { context in
                 ring(for: face(at: context.date))
             }
-            Text(message)
-                .font(.callout.weight(.medium))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .glassEffect(.regular, in: .capsule)
+            HStack(spacing: 8) {
+                if showsGear { Color.clear.frame(width: Self.rowHeight) }  // 文言を輪の真下に保つ余白
+                Text(message)
+                    .font(.callout.weight(.medium))
+                    .padding(.horizontal, 14)
+                    .frame(height: Self.rowHeight)
+                    .glassEffect(.regular, in: .capsule)
+                if showsGear { gear }
+            }
+            .frame(height: Self.rowHeight)
         }
         .contentShape(.rect)
         // 押した時点で中止する。離すのを待つと、その間に入力が止まって、中止できないことがある
         .gesture(DragGesture(minimumDistance: 0).onChanged { _ in session.cancel() })
-        .frame(width: 360)  // いちばん長い文言が入る幅
+        .frame(width: 420)  // いちばん長い文言と、その両側の歯車と余白が入る幅
         .padding(Self.padding)
+    }
+
+    /// 設定を開けるのは、入力が止まる前だけ。
+    private var showsGear: Bool {
+        if case .countdown = session.phase { hasSettings } else { false }
+    }
+
+    private var gear: some View {
+        Button("設定", systemImage: "gearshape") { session.cancel(toOpenSettings: true) }
+            .labelStyle(.iconOnly)
+            .buttonStyle(PressButtonStyle())
+            .frame(width: Self.rowHeight, height: Self.rowHeight)
+            .glassEffect(.regular, in: .circle)
     }
 
     /// 輪と、その中央に出すもの。
@@ -113,5 +134,15 @@ struct HUDView: View {
         case .cleaning: session.holdStartedAt == nil ? "スペース長押しで終了" : "そのまま押し続けてください"
         case .completed: "スペースを離してください"
         }
+    }
+}
+
+/// 押した時点で反応するボタン。離すのを待つと、その間に入力が止まって、反応しないことがある。
+private struct PressButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(.rect)
+            .gesture(DragGesture(minimumDistance: 0).onChanged { _ in configuration.trigger() })
     }
 }

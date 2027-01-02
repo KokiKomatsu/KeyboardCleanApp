@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 更新情報の場所。自分でビルドしたアプリが配布版に置き換わらないよう、配布する開発チームのときだけ入る（UPDATE_FEED_URL_チームID）。
+	     配布済みのアプリはここを見続けるため、場所を変えない -->
+	<key>SUFeedURL</key>
+	<string>$(UPDATE_FEED_URL_$(DEVELOPMENT_TEAM))</string>
+	<!-- 更新の署名を確かめる公開鍵。対になる秘密鍵は、scripts/release.sh を実行するMacのキーチェーンにある -->
+	<key>SUPublicEDKey</key>
+	<string>gbYWxr1eBiRLJSbtBs1q1PeLZxOb5abnPYz45gzgS6I=</string>
+	<!-- 入れないと、自動で確認してよいかを尋ねる画面が、清掃中に出る -->
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>604800</integer>
+	<!-- 更新ファイルと更新情報の両方に署名を求め、展開する前に確かめる -->
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SURequireFeedBundleIdentifier</key>
+	<true/>
+	<key>SUAllowsPackageUpdates</key>
+	<false/>
+</dict>
+</plist>

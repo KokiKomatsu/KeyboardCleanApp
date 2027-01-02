@@ -6,14 +6,31 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		0BE3F0D2C83BF69A24023AD4 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 4CFABA121B00718BFEA53DFB /* Sparkle */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		0C9834C287603EB7134AE6DA /* KeyboardCleanApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KeyboardCleanApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		76D8308D495E619F453A6A03 /* E2E */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = E2E; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		8A0AA990C61396DC48A20A14 /* Exceptions for "KeyboardCleanApp" folder in "KeyboardCleanApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 9E24514049E1F0218D0A89CE /* KeyboardCleanApp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B061B239A9E0CA3A7D0402EC /* KeyboardCleanApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8A0AA990C61396DC48A20A14 /* Exceptions for "KeyboardCleanApp" folder in "KeyboardCleanApp" target */,
+			);
 			path = KeyboardCleanApp;
 			sourceTree = "<group>";
 		};
@@ -29,6 +46,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0BE3F0D2C83BF69A24023AD4 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -79,6 +97,9 @@
 				B061B239A9E0CA3A7D0402EC /* KeyboardCleanApp */,
 			);
 			name = KeyboardCleanApp;
+			packageProductDependencies = (
+				4CFABA121B00718BFEA53DFB /* Sparkle */,
+			);
 			productName = KeyboardCleanApp;
 			productReference = 0C9834C287603EB7134AE6DA /* KeyboardCleanApp.app */;
 			productType = "com.apple.product-type.application";
@@ -120,6 +141,9 @@
 			);
 			mainGroup = A6540B4178DC7574F0F5E6AF;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				FC78346C9EDEB91012CF5EF8 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0F0B0CD8006A6572BB9733CE /* Products */;
 			projectDirPath = "";
@@ -205,13 +229,16 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_APP_SANDBOX = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KeyboardCleanApp/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
-				MARKETING_VERSION = 1.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = local.komatsu.KeyboardCleanApp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				UPDATE_FEED_URL_9J957QQG9Z = "https://kokikomatsu.com/updates/keyboardclean.xml";
 			};
 			name = Debug;
 		};
@@ -220,13 +247,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_APP_SANDBOX = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KeyboardCleanApp/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
-				MARKETING_VERSION = 1.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = local.komatsu.KeyboardCleanApp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				UPDATE_FEED_URL_9J957QQG9Z = "https://kokikomatsu.com/updates/keyboardclean.xml";
 			};
 			name = Release;
 		};
@@ -277,6 +307,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		FC78346C9EDEB91012CF5EF8 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4CFABA121B00718BFEA53DFB /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FC78346C9EDEB91012CF5EF8 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 44EA98109F46E1A9A64E6C8E /* Project object */;
 }

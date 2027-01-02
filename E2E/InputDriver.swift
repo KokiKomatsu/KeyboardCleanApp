@@ -103,9 +103,11 @@ enum Input {
     /// クリックし、カーソルを元の位置へ戻す。`body` は、押してから離すまでの間に実行する。
     static func click(at point: CGPoint, whilePressed body: () throws -> Void = {}) rethrows {
         let origin = cursor
+        mouse(.mouseMoved, at: point)
         mouse(.leftMouseDown, at: point)
         defer {
             mouse(.leftMouseUp, at: point)
+            pump(for: 0.1)  // メニューの項目は、カーソルの位置で選ばれる
             warp(to: origin)
         }
         try body()

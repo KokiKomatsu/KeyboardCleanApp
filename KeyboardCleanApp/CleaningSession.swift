@@ -16,6 +16,8 @@ final class CleaningSession {
         case finished
         /// 入力が止まる前に、表示がクリックされた。
         case cancelled
+        /// 入力が止まる前に、歯車が押された。
+        case settings
         /// しばらくどこにも触れていない。
         case idle
         /// 画面のロック、スリープ、ユーザーの切り替えがあった。
@@ -36,6 +38,7 @@ final class CleaningSession {
     private(set) var holdStartedAt: Date?
 
     private let idleLimit: TimeInterval
+    private let onBegin: () -> Void
     private let onEnd: (EndReason) -> Void
     @ObservationIgnored private lazy var blocker = InputBlocker { [weak self] in self?.receive($0) }
     @ObservationIgnored private lazy var watcher = SystemWatcher { [weak self] in self?.receive($0) }
@@ -44,9 +47,12 @@ final class CleaningSession {
     private var activity: (any NSObjectProtocol)?
     private var hasEnded = false
 
-    /// - Parameter idleLimit: どこにも触れないまま、この秒数が過ぎたら終える。
-    init(idleLimit: TimeInterval, onEnd: @escaping (EndReason) -> Void) {
+    /// - Parameters:
+    ///   - idleLimit: どこにも触れないまま、この秒数が過ぎたら終える。
+    ///   - onBegin: 入力が止まったときに呼ばれる。
+    init(idleLimit: TimeInterval, onBegin: @escaping () -> Void, onEnd: @escaping (EndReason) -> Void) {
         self.idleLimit = idleLimit
+        self.onBegin = onBegin
         self.onEnd = onEnd
     }
 
@@ -68,9 +74,9 @@ final class CleaningSession {
     }
 
     /// 入力が止まる前に取りやめる。
-    func cancel() {
+    func cancel(toOpenSettings: Bool = false) {
         guard case .countdown = phase else { return }
-        end(.cancelled)
+        end(toOpenSettings ? .settings : .cancelled)
     }
 
     /// 入力を元に戻す。何度呼んでもよい。
@@ -87,6 +93,7 @@ final class CleaningSession {
         guard blocker.start() else { return end(.blockerFailedAtStart) }
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "清掃中")
         phase = .cleaning
+        onBegin()
     }
 
     private func receive(_ signal: InputBlocker.Signal) {

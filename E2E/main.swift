@@ -36,19 +36,22 @@ if arguments.first == "--watchdog", let pid = pid_t(arguments[1]), let seconds =
     exit(0)
 }
 
+let scenarios = cleaningScenarios + updateScenarios
 var appURL: URL?
+var tools: URL?
 var viaOpen = false
 var names: [String] = []
 while !arguments.isEmpty {
     switch arguments.removeFirst() {
     case "--app": appURL = URL(fileURLWithPath: arguments.removeFirst())
+    case "--sparkle": tools = URL(fileURLWithPath: arguments.removeFirst())
     case "--via-open": viaOpen = true
     case let name: names.append(name)
     }
 }
 let selected = names.isEmpty ? scenarios : names.compactMap { name in scenarios.first { $0.name == name } }
-guard let appURL, selected.count == max(names.count, 1) || names.isEmpty else {
-    print("使い方: E2E --app アプリのパス [--via-open] [\(scenarios.map(\.name).joined(separator: "|"))]...")
+guard let appURL, let tools, selected.count == max(names.count, 1) || names.isEmpty else {
+    print("使い方: E2E --app アプリのパス --sparkle Sparkleのコマンドがあるフォルダ [--via-open] [\(scenarios.map(\.name).joined(separator: "|"))]...")
     exit(2)
 }
 
@@ -70,7 +73,8 @@ while CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: anyInp
     pump(for: 0.2)
 }
 
-guard let app = AppUnderTest(url: appURL, opensViaLaunchServices: viaOpen) else {
+// 配布中の更新情報に接続しないよう、自動の確認を止める。更新のシナリオは、複製したアプリで確かめる
+guard let app = AppUnderTest(url: appURL, opensViaLaunchServices: viaOpen, commonArguments: ["-SUEnableAutomaticChecks", "NO"]) else {
     print("アプリがない: \(appURL.path)")
     exit(2)
 }
@@ -79,7 +83,7 @@ guard let witness = Witness() else {
     exit(2)
 }
 let catcher = Catcher()
-let stage = Stage(app: app, catcher: catcher, witness: witness)
+let stage = Stage(app: app, catcher: catcher, witness: witness) { try UpdateLab(app: appURL, tools: tools) }
 Input.canType = { catcher.isFront }
 
 let home = Input.cursor
@@ -88,6 +92,7 @@ for scenario in selected {
     let began = Date()
     var problem: String?
     do {
+        stage.use(app)
         try catcher.bringToFront()
         Input.warp(to: catcher.center)
         stage.wait(0.3)  // カーソルを合わせてから0.25秒は、装置による移動が無視される
@@ -111,5 +116,6 @@ for scenario in selected {
         passed += 1
     }
 }
+stage.lab?.cleanUp()
 print("\(selected.count)件中\(passed)件合格")
 exit(passed == selected.count ? 0 : 1)

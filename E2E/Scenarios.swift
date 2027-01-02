@@ -9,14 +9,34 @@ struct Scenario {
 
 /// シナリオが使う道具一式。
 final class Stage {
-    let app: AppUnderTest
+    /// いま確かめているアプリ。シナリオが終わると強制終了される。
+    private(set) var app: AppUnderTest
     let catcher: Catcher
     let witness: Witness
+    private let makeUpdateLab: () throws -> UpdateLab
+    private(set) var lab: UpdateLab?
 
-    init(app: AppUnderTest, catcher: Catcher, witness: Witness) {
+    init(app: AppUnderTest, catcher: Catcher, witness: Witness, makeUpdateLab: @escaping () throws -> UpdateLab) {
         self.app = app
         self.catcher = catcher
         self.witness = witness
+        self.makeUpdateLab = makeUpdateLab
+    }
+
+    /// 確かめるアプリを切り替える。
+    @discardableResult
+    func use(_ app: AppUnderTest) -> AppUnderTest {
+        self.app.kill()
+        self.app = app
+        return app
+    }
+
+    /// 更新を確かめる場。作るのに時間がかかるため、使うシナリオがあるときだけ作る。
+    func updateLab() throws -> UpdateLab {
+        if let lab { return lab }
+        let lab = try makeUpdateLab()
+        self.lab = lab
+        return lab
     }
 
     /// ここまでに届いた入力の記録を消す。
@@ -28,12 +48,12 @@ final class Stage {
     func wait(_ seconds: Double) { pump(for: seconds) }
 }
 
-private let starting = "まもなく入力が止まります（クリックで中止）"
-private let cleaning = "スペース長押しで終了"
-private let holding = "そのまま押し続けてください"
-private let release = "スペースを離してください"
+let starting = "まもなく入力が止まります（クリックで中止）"
+let cleaning = "スペース長押しで終了"
+let holding = "そのまま押し続けてください"
+let release = "スペースを離してください"
 
-private let a: CGKeyCode = 0, b: CGKeyCode = 11, space: CGKeyCode = 49, shift: CGKeyCode = 56
+let a: CGKeyCode = 0, b: CGKeyCode = 11, space: CGKeyCode = 49, shift: CGKeyCode = 56
 
 /// ほかのアプリがパスワードの入力中である状態を作る。
 private func whileEnteringPassword(_ body: () throws -> Void) rethrows {
@@ -42,7 +62,7 @@ private func whileEnteringPassword(_ body: () throws -> Void) rethrows {
     try body()
 }
 
-let scenarios = [
+let cleaningScenarios = [
     Scenario(name: "signature") { s in
         // Mac全体を制御できる許可を持つため、乗っ取られると影響が大きい
         try expect(s.app.resistsHijacking, "デバッガなどを取り付けられる署名になっている")

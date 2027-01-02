@@ -17,4 +17,5 @@ for scheme in KeyboardCleanApp E2E; do
 done
 
 products="$PWD/$build/Build/Products/Release"
-exec "$products/E2E" --app "$products/KeyboardCleanApp.app" "$@"
+exec "$products/E2E" --app "$products/KeyboardCleanApp.app" \
+    --sparkle "$PWD/$build/SourcePackages/artifacts/sparkle/Sparkle/bin" "$@"
